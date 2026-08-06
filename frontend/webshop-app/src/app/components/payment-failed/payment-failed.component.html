@@ -1,0 +1,19 @@
+<div class="result-page">
+  <div class="result-card">
+    <div class="icon failed-icon">✕</div>
+    <h1>Payment Failed</h1>
+    <p class="message">We couldn't process your payment. Please check your details and try again.</p>
+
+    <div class="details" *ngIf="paymentId">
+      <div class="detail-row">
+        <span class="label">Payment ID</span>
+        <span class="value">{{ paymentId }}</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button (click)="tryAgain()" class="btn-primary">Try Again</button>
+      <button (click)="goToHome()" class="btn-secondary">Return to Fleet</button>
+    </div>
+  </div>
+</div>

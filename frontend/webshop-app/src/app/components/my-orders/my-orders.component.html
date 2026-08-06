@@ -1,0 +1,70 @@
+<div class="orders-page">
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <span class="brand-icon">◆</span>
+        <span class="brand-name">DRIVE</span>
+      </div>
+      <div class="nav-right">
+        <span class="user-label">{{ currentUser?.firstName }} {{ currentUser?.lastName }}</span>
+        <button (click)="goToVehicles()" class="btn-ghost">Browse Fleet</button>
+        <button (click)="logout()" class="btn-outline">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="content">
+    <div class="page-header">
+      <h1>My Orders</h1>
+      <p>Track your rental history and payment status</p>
+    </div>
+
+    <div *ngIf="loading" class="state-msg">Loading orders...</div>
+
+    <div *ngIf="!loading && orders.length === 0" class="empty-state">
+      <div class="empty-icon">◆</div>
+      <h3>No orders yet</h3>
+      <p>Your rental history will appear here</p>
+      <button (click)="goToVehicles()" class="btn-gold">Browse Fleet</button>
+    </div>
+
+    <div class="orders-list" *ngIf="!loading && orders.length > 0">
+      <div class="order-card" *ngFor="let order of orders">
+        <div class="order-top">
+          <div>
+            <p class="order-id">{{ order.merchantOrderId }}</p>
+            <h3 class="order-vehicle">{{ order.vehicleName }}</h3>
+          </div>
+          <span class="status-badge" [ngClass]="getStatusClass(order.status)">{{ order.status }}</span>
+        </div>
+
+        <div class="order-details">
+          <div class="detail-item">
+            <span class="detail-label">Period</span>
+            <span class="detail-value">{{ order.rentalStartDate | date:'dd MMM yyyy' }} — {{ order.rentalEndDate | date:'dd MMM yyyy' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Total</span>
+            <span class="detail-value gold">{{ order.totalPrice | number:'1.0-0' }} {{ order.currency }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Created</span>
+            <span class="detail-value">{{ order.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
+          </div>
+          <div class="detail-item" *ngIf="order.paymentMethod">
+            <span class="detail-label">Method</span>
+            <span class="detail-value method-badge" [ngClass]="'method-' + order.paymentMethod.toLowerCase()">{{ getPaymentMethodName(order.paymentMethod) }}</span>
+          </div>
+        </div>
+
+        <div class="order-actions" *ngIf="canPay(order) || canCheckStatus(order)">
+          <button *ngIf="canPay(order)" (click)="payOrder(order)" class="btn-pay">Complete Payment</button>
+          <button *ngIf="canCheckStatus(order)" (click)="checkPaymentStatusWithPSP(order.id)" class="btn-check" [disabled]="isCheckingStatus(order.id)">
+            <span *ngIf="!isCheckingStatus(order.id)">Check Status</span>
+            <span *ngIf="isCheckingStatus(order.id)">Checking...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<div class="qr-page">
+  <div class="qr-card">
+
+    <div class="brand">
+      <span class="brand-icon">◆</span>
+      <span class="brand-name">DRIVE</span>
+      <span class="brand-sep">|</span>
+      <span class="brand-sub">QR Payment</span>
+    </div>
+
+    <div *ngIf="qrCodeImage" class="qr-content">
+
+      <div class="qr-wrapper">
+        <img [src]="qrCodeImage" alt="QR Code" class="qr-image">
+      </div>
+
+      <div class="payment-summary">
+        <div class="summary-row">
+          <span class="summary-label">Amount</span>
+          <span class="summary-value gold">{{ amount | currency:'RSD' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Merchant</span>
+          <span class="summary-value">{{ merchantName }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Account</span>
+          <span class="summary-value mono">{{ merchantAccount }}</span>
+        </div>
+      </div>
+
+      <div class="timer" *ngIf="timeRemaining > 0">
+        <span class="timer-icon">⏱</span>
+        QR code expires in <strong>{{ formatTime(timeRemaining) }}</strong>
+      </div>
+
+      <div class="steps">
+        <p class="steps-title">How to pay:</p>
+        <ol>
+          <li>Open your mobile banking app</li>
+          <li>Select "IPS QR Payment" or "Scan & Pay"</li>
+          <li>Scan this QR code</li>
+          <li>Confirm in your banking app</li>
+          <li>Enter your account number below and click "I've Paid"</li>
+        </ol>
+      </div>
+
+      <div class="account-group" *ngIf="timeRemaining > 0 && !processing">
+        <label>Your Bank Account Number</label>
+        <input type="text" [(ngModel)]="accountNumber" placeholder="e.g. 1234567890" class="account-input">
+        <p class="field-error" *ngIf="accountError">{{ accountError }}</p>
+      </div>
+
+      <div class="actions" *ngIf="timeRemaining > 0 && !processing">
+        <button (click)="confirmPayment()" class="btn-primary" [disabled]="!accountNumber">
+          I've Scanned and Paid
+        </button>
+        <button (click)="openScanner()" class="btn-secondary">
+          Test QR with Scanner
+        </button>
+      </div>
+
+      <div *ngIf="processing" class="processing">
+        <div class="spinner"></div>
+        <p>Processing payment...</p>
+      </div>
+
+      <div *ngIf="timeRemaining <= 0" class="expired">
+        <p>QR code expired</p>
+        <button (click)="refreshQR()" class="btn-refresh">Generate New QR</button>
+      </div>
+
+    </div>
+  </div>
+</div>

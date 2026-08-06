@@ -1,0 +1,89 @@
+<div class="scanner-page">
+  <div class="scanner-card">
+
+    <div class="brand">
+      <span class="brand-icon">◆</span>
+      <span class="brand-name">DRIVE</span>
+      <span class="brand-sep">|</span>
+      <span class="brand-sub">QR Scanner</span>
+    </div>
+
+    <p class="subtitle">Scan QR code to validate payment details</p>
+
+    <div class="camera-container" *ngIf="!validationSuccess && !error">
+      <video #video autoplay playsinline class="camera-view"></video>
+      <canvas #canvas style="display: none;"></canvas>
+      <div class="scan-frame" *ngIf="scanning && !scanned"></div>
+    </div>
+
+    <div class="status-section">
+      <div *ngIf="!cameraReady && !error && !validationSuccess" class="status-msg">
+        <div class="spinner"></div>
+        <p>Initializing camera...</p>
+      </div>
+
+      <div *ngIf="cameraReady && scanning && !scanned" class="status-msg ready">
+        <p>Camera ready — Point at QR code</p>
+      </div>
+
+      <div *ngIf="scanned && !validationSuccess && !error" class="status-msg">
+        <div class="spinner"></div>
+        <p>Validating QR code...</p>
+      </div>
+
+      <div *ngIf="validationSuccess && qrData" class="validation-success">
+        <div class="success-icon">✓</div>
+        <h3>Valid QR Code</h3>
+
+        <div class="payment-details">
+          <div class="detail-row">
+            <span class="detail-label">Recipient</span>
+            <strong class="detail-value">{{ qrData.parsedData.N }}</strong>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Amount</span>
+            <strong class="detail-value gold">{{ qrData.parsedData.I }}</strong>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Account</span>
+            <strong class="detail-value mono">{{ qrData.parsedData.R }}</strong>
+          </div>
+          <div class="detail-row" *ngIf="qrData.parsedData.S">
+            <span class="detail-label">Purpose</span>
+            <strong class="detail-value">{{ qrData.parsedData.S }}</strong>
+          </div>
+        </div>
+
+        <div class="account-group">
+          <label for="scannerAccountNumber">Your Bank Account Number</label>
+          <input id="scannerAccountNumber" type="text" [(ngModel)]="accountNumber"
+            placeholder="e.g. 1234567890" class="account-input">
+          <p class="field-error" *ngIf="accountError">{{ accountError }}</p>
+        </div>
+
+        <div class="actions">
+          <button (click)="confirmPayment()" [disabled]="processing || !accountNumber" class="btn-confirm">
+            <span *ngIf="!processing">Confirm Payment</span>
+            <span *ngIf="processing">Processing...</span>
+          </button>
+          <button (click)="resetScanner()" [disabled]="processing" class="btn-retry">Scan Again</button>
+        </div>
+      </div>
+
+      <div *ngIf="error" class="error-state">
+        <p>{{ error }}</p>
+        <button (click)="resetScanner()" class="btn-retry">Try Again</button>
+      </div>
+    </div>
+
+    <div class="instructions" *ngIf="!scanned && !error && cameraReady">
+      <p class="inst-title">Instructions</p>
+      <ul>
+        <li>Position QR code within the frame</li>
+        <li>Hold steady until detected</li>
+        <li>Ensure good lighting</li>
+      </ul>
+    </div>
+
+  </div>
+</div>

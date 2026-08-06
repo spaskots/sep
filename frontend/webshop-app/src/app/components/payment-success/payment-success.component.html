@@ -1,0 +1,20 @@
+<div class="result-page">
+  <div class="result-card">
+    <div class="icon success-icon">✓</div>
+    <h1>Payment Successful</h1>
+    <p class="message">Your reservation is confirmed. Enjoy the ride.</p>
+
+    <div class="details" *ngIf="paymentId || globalTransactionId">
+      <div class="detail-row" *ngIf="paymentId">
+        <span class="label">Payment ID</span>
+        <span class="value">{{ paymentId }}</span>
+      </div>
+      <div class="detail-row" *ngIf="globalTransactionId">
+        <span class="label">Transaction ID</span>
+        <span class="value">{{ globalTransactionId }}</span>
+      </div>
+    </div>
+
+    <button (click)="goToHome()" class="btn-primary">Return to Fleet</button>
+  </div>
+</div>
